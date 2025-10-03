@@ -19,7 +19,6 @@ def _qtype_num(rt):
     try:
         return QTYPE.get(rt)
     except Exception:
-        # Fallback to common types
         return {"A":1, "NS":2, "CNAME":5}.get(str(rt).upper(), 1)
 
 def get_dns_record(udp_socket, domain: str, parent_server: str, record_type):
@@ -38,7 +37,7 @@ def get_dns_record(udp_socket, domain: str, parent_server: str, record_type):
     
 
     q = DNSRecord.question(domain, qtype=_qtype_num(record_type))
-    q.header.rd = 0  # recursion desired = 0 (iterative)
+    q.header.rd = 0  
     udp_socket.sendto(q.pack(), (parent_server, DNS_PORT))
     pkt, _ = udp_socket.recvfrom(4096)
     resp = DNSRecord.parse(pkt)
